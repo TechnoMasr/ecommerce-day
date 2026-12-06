@@ -637,9 +637,17 @@ function trackHeaderHeight(header) {
   if (!NAV_TICKETS_SOLD_OUT) return;
   const isAr = /^ar/i.test(document.documentElement.lang || "") || !!NAV_I18N;
   const TXT = isAr
-    ? { soldOut: "نفدت التذاكر", standard: "التذكرة الأساسية · نفدت التذاكر" }
-    : { soldOut: "Sold Out", standard: "Standard Pass · Sold Out" };
+    ? { soldOut: "نفدت التذاكر", standard: "التذكرة الأساسية · نفدت التذاكر", sponsor: "باب الرعاية مغلق" }
+    : { soldOut: "Sold Out", standard: "Standard Pass · Sold Out", sponsor: "Sponsorship Closed" };
   const TICKET_HREF = /(^|\/)(tickets|checkout)\.html([?#]|$)|^#tickets$|^#ticket-cards$/i;
+  // Sponsorship closed too (user decision, 4 Nov 2026): every "Become a
+  // Sponsor" / "Become a Partner" button (links to the sponsor form) becomes
+  // a disabled "Sponsorship Closed". The form page shows a notice and the
+  // server refuses new requests (ECD_SPONSOR_FORM_CLOSED in the backend).
+  // Set NAV_SPONSOR_CLOSED to false, with the switch in
+  // en/become-a-sponsor.html, to reopen.
+  const NAV_SPONSOR_CLOSED = true;
+  const SPONSOR_HREF = /(^|\/)become-a-sponsor\.html([?#]|$)/i;
 
   if (!document.getElementById("ecd-soldout-style")) {
     const style = document.createElement("style");
@@ -686,8 +694,9 @@ function trackHeaderHeight(header) {
     document.querySelectorAll("a[href]").forEach((el) => {
       if (el.closest(".ecdt-card")) return;
       if (!isButtonStyled(el)) return;
-      if (!TICKET_HREF.test(el.getAttribute("href") || "")) return;
-      markSoldOut(el, TXT.soldOut);
+      const href = el.getAttribute("href") || "";
+      if (TICKET_HREF.test(href)) markSoldOut(el, TXT.soldOut);
+      else if (NAV_SPONSOR_CLOSED && SPONSOR_HREF.test(href)) markSoldOut(el, TXT.sponsor);
     });
   }
 

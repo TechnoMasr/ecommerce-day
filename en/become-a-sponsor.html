@@ -18,7 +18,7 @@
     <script src="../ecd-analytics.js?v=20261026a"></script>
     <!-- Links between pages: Arabic at the root, English in en/ -->
     <script src="../ecd-site.js?v=20261029a"></script>
-    <script src="../navbar.js?v=20261104b" defer></script>
+    <script src="../navbar.js?v=20261104c" defer></script>
     <script src="../breadcrumbs.js?v=20261012b" defer></script>
     <script type="application/ld+json">
 {
@@ -2523,8 +2523,63 @@
         /* ==================================================
            INIT
         ================================================== */
+        /* ==================================================
+           SPONSORSHIP CLOSED (user decision, 4 Nov 2026)
+           The form is not shown (no request can be sent; the server
+           refuses them too, ECD_SPONSOR_FORM_CLOSED in the backend).
+           The page stays. Set to false, with NAV_SPONSOR_CLOSED in
+           navbar.js, to reopen.
+        ================================================== */
+        var SPONSOR_FORM_CLOSED = true;
+
+        function renderClosed() {
+          var style = document.createElement("style");
+          style.textContent =
+            ".ecd-closed-card{text-align:center;padding:16px 8px}" +
+            ".ecd-closed-card p{font-size:16px;line-height:1.7;color:#4a5563;margin:0 auto 12px;max-width:60ch}" +
+            ".ecd-closed-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}" +
+            ".ecd-closed-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none}" +
+            ".ecd-closed-primary{background:#05ef62;color:#101010}.ecd-closed-primary:hover{background:#00fdc2}" +
+            ".ecd-closed-ghost{border:1px solid #101010;color:#101010;background:#fff}" +
+            ".ecd-closed-actions a:focus-visible{outline:2px solid #101010;outline-offset:2px}" +
+            ".ecd-sponsor-closed-btn,.ecd-sponsor-closed-btn:hover{background:#E6EAEE!important;border-color:#D5DAE0!important;color:#4A5563!important;cursor:not-allowed!important;box-shadow:none!important;transform:none!important;text-decoration:none!important}" +
+            "@media (max-width:600px){.ecd-closed-actions a{width:100%}}";
+          document.head.appendChild(style);
+
+          var title = qs("#inquiry-form .section-title");
+          if (title) title.textContent = "Sponsorship is closed";
+          var label = qs("#inquiry-form .section-label span");
+          if (label) label.textContent = "ECommerce Day 2026";
+          var note = qs(".hero-note");
+          if (note) note.textContent = "Sponsorship and community partner places for ECommerce Day 2026 are closed.";
+
+          var root = qs("#formRoot");
+          if (root) {
+            root.innerHTML =
+              '<div class="ecd-closed-card">' +
+              "<p>Sponsorship and community partner places for ECommerce Day 2026 are closed, " +
+              "so the form is no longer taking requests. Thank you for your interest.</p>" +
+              "<p>Questions? Email us or message us on WhatsApp.</p>" +
+              '<div class="ecd-closed-actions">' +
+              '<a class="ecd-closed-primary" href="mailto:info@trafficmena.com">info@trafficmena.com</a>' +
+              '<a class="ecd-closed-ghost" href="https://wa.me/201505437979?text=I%20need%20help%20for%20Ecommerce%20Day%202026" ' +
+              'target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp (opens in a new tab)">WhatsApp us</a>' +
+              "</div></div>";
+          }
+
+          // Buttons that opened the form become a disabled "Sponsorship Closed".
+          document.querySelectorAll('a[href="#inquiry-form"]').forEach(function (el) {
+            el.removeAttribute("href");
+            el.setAttribute("aria-disabled", "true");
+            el.setAttribute("role", "link");
+            el.classList.add("ecd-sponsor-closed-btn");
+            el.textContent = "Sponsorship Closed";
+          });
+        }
+
         function init() {
-          renderForm();
+          if (SPONSOR_FORM_CLOSED) renderClosed();
+          else renderForm();
           renderFaq();
         }
 
